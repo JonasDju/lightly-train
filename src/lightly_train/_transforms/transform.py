@@ -207,7 +207,7 @@ class SolarizeArgs(PydanticConfig):
 
 class RandAdjustContrastArgs(PydanticConfig):
     prob: float = Field(default=0.8, ge=0.0, le=1.0)
-    gamma: tuple[float, float] = Field(default=(0.9, 1.1), strict=False)
+    gamma: tuple[float, float] = Field(default=(0.8, 1.2), strict=False)
 
 
 class RandGaussianNoiseArgs(PydanticConfig):
@@ -219,7 +219,7 @@ class RandGaussianNoiseArgs(PydanticConfig):
 class RandHistogramShiftArgs(PydanticConfig):
     # alpha blends AlphaRandHistogramShift's (monai_wrappers.py) output with the
     # original image (0 = no-op, 1 = MONAI's unblended RandHistogramShift)
-    alpha: float = Field(default=0.2, ge=0.0, le=1.0)
+    alpha: float = Field(default=0.25, ge=0.0, le=1.0)
     prob: float = Field(default=0.8, ge=0.0, le=1.0)
     num_control_points: int | tuple[int, int] = 10
 
@@ -273,7 +273,7 @@ class RandGibbsNoiseArgs(PydanticConfig):
     # from in-plane readout/phase-encode truncation, not across slices), so no
     # rescaling is applied here.
     prob: float = Field(default=0.2, ge=0.0, le=1.0)
-    alpha: float | tuple[float, float] = (0.5, 0.6)
+    alpha: float | tuple[float, float] = (0.5, 0.7)
 
     # Required because of: https://github.com/pydantic/pydantic/issues/10571
     @pydantic.field_validator("alpha", mode="before")

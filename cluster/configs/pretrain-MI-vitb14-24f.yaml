@@ -117,16 +117,16 @@ transform:
     prob: 1.0
     sigma_range:
     - 0.4
-    - 0.5
+    - 0.6
   histogram_shift:
-    alpha: 0.2
+    alpha: 0.25
     prob: 0.8
     num_control_points: 10
   adjust_contrast:
     prob: 0.8
     gamma:
-    - 0.9
-    - 1.1
+    - 0.8
+    - 1.2
   gaussian_sharpen: null
 #    prob: 1.0
 #    sigma1:
@@ -148,7 +148,7 @@ transform:
       prob: 0.1
       sigma_range:
       - 0.4
-      - 0.5
+      - 0.6
     gaussian_sharpen: null
 #      prob: 0.1
 #      sigma1:
@@ -164,7 +164,7 @@ transform:
       prob: 0.2
       alpha:
       - 0.5
-      - 0.6
+      - 0.7
   local_view:
     num_views: 8
     view_size:
@@ -177,8 +177,8 @@ transform:
     gaussian_blur:
       prob: 0.5
       sigma_range:
-      - 0.3
       - 0.4
+      - 0.6
     gaussian_sharpen: null
 #      prob: 0.5
 #      sigma1:

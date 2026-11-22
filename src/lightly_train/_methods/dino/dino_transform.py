@@ -56,7 +56,7 @@ class DINOLocalViewRandomResizeArgs(RandomResizeArgs):
 
 class DINOGaussianBlurArgs(GaussianBlurArgs):
     prob: float = 1.0
-    sigma_range: tuple[float, float] = Field(default=(0.4, 0.5), strict=False)
+    sigma_range: tuple[float, float] = Field(default=(0.4, 0.6), strict=False)
 
 
 class DINOGlobalView1GaussianBlurArgs(DINOGaussianBlurArgs):
@@ -65,7 +65,7 @@ class DINOGlobalView1GaussianBlurArgs(DINOGaussianBlurArgs):
 
 class DINOLocalViewGaussianBlurArgs(DINOGaussianBlurArgs):
     prob: float = 0.5
-    sigma_range: tuple[float, float] = Field(default=(0.3, 0.4), strict=False)
+    sigma_range: tuple[float, float] = Field(default=(0.4, 0.6), strict=False)
 
 
 class DINOGaussianSharpenArgs(RandGaussianSharpenArgs):

@@ -18,12 +18,12 @@ model: dinov2/vitb14-notpretrained
 
 # Required block, every key required. series_depth/resample_mode must match eval.data's (checked at startup).
 data:
-  out: /hpcwork/va105917/lightly/pretrain/${PRETRAIN_JOB_ID}.14p.24d.vitb.224px  # logs, checkpoints, exported model; resumes from it (see the header)
+  out: /hpcwork/va105917/lightly/pretrain/${PRETRAIN_JOB_ID}.14p.vitb.224px  # logs, checkpoints, exported model; resumes from it (see the header)
   # kneeno.UnlabeledDataset: the internal knee data, plus the musculoskeletal (MSK) data iff msk is set in both.
   # Extracted by submit_pretrain_dinov2_kneeno.sh (KneeNo/data/prepare_data.py); msk only with MSK_TAR_DIR set there.
   data_root: {internal: $TMP/kneeno_data/internal, msk: null}
   data_meta: {internal: /hpcwork/p0021834/workspace_roman/jonas/metadata/internal_unlabeled.json, msk: null}
-  series_depth: 24  # > 0 resamples every volume to this many slices; <= 0 keeps native depth
+  series_depth: 0  # > 0 resamples every volume to this many slices; <= 0 keeps native depth
   resample_mode: nearest
   msk_subset: 1.0  # seeded subsample of the MSK series only (a fraction in (0, 1] or a count > 1)
 
@@ -207,7 +207,7 @@ callbacks:
 # epochs -- see KneeNo/kneeno/evaluation/config.py for every key and its default.
 #
 # Mirrors vjepa2/configs/train_2_1/vitb16/pretrain-MI-256px-24f.yaml's "eval:" block so
-# the two pretraining runs are scored identically. Two deliberate differences:
+# the two pretraining runs are scored identically. Three deliberate differences:
 #   * "linear" is ENABLED here. V-JEPA 2.1 has no cls token, so vjepa2 must disable it;
 #     DINOv2 does have one (DINOv2Adapter.has_cls_token = True), so both "linear" and
 #     "linear_pool" are available.
@@ -215,6 +215,7 @@ callbacks:
 #     metrics dict returned by evaluate() is re-logged through lightly-train's loggers
 #     instead (see src/lightly_train/_callbacks/kneeno_eval.py), so eval scalars land in the same
 #     TensorBoard/JSONL run as the training curves.
+#   * data.series_depth is 0 (native depth), matching data: above; vjepa2 requires > 0 and uses 24.
 eval:
   seed: 239
   encoder: target  # target (EMA teacher) | online (student)
@@ -245,7 +246,7 @@ eval:
     data_root: {internal: $TMP/kneeno_data/internal}
     label_meta: {internal: /hpcwork/p0021834/workspace_roman/jonas/metadata/internal_labeled.json}
     test_sets: [internal]  # in-training: never external (that is for the final numbers, not for picking checkpoints)
-    series_depth: 24  # match the pretraining series_depth -- no resampling distribution shift
+    series_depth: 0  # match the pretraining series_depth -- no resampling distribution shift
     resample_mode: nearest
     num_workers: 16
     prefetch_factor: 2  # batches each worker loads ahead; worker RAM in flight ~ num_workers * prefetch_factor batches
@@ -254,7 +255,7 @@ eval:
     persistent_workers: true  # keep workers alive across head epochs (ignored when num_workers = 0)
   logging:
     tensorboard_dir: null  # lightly-train's own loggers handle this -- see the header above
-    per_label_dir: /hpcwork/va105917/lightly/pretrain/${PRETRAIN_JOB_ID}.14p.24d.vitb.224px/eval/in-training/eval_per_label
+    per_label_dir: /hpcwork/va105917/lightly/pretrain/${PRETRAIN_JOB_ID}.14p.vitb.224px/eval/in-training/eval_per_label
     tag_prefix: eval
   freq:  # 6 x (181,712 / 512) ~ 2,129 steps between evals (vjepa2: 2,100); with the full MSK data use 2 (~2,191)
     knn: 6

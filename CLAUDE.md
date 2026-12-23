@@ -492,6 +492,9 @@ Gotchas).
   `series_depth <= 0` restriction without re-checking these invariants first (covered by `test_get_dataloader__mi_dataset_series_depth_not_positive` in
   `tests/_commands/test_train_helpers.py` and
   `test_pretrain__series_depth_not_positive` in `tests/_commands/test_train.py`).
+  **The shipped cluster configs use native depth** (since 2026-12-23): `series_depth: 0` in `data:` and
+  `eval.data:`, run folders `<PRETRAIN_JOB_ID>.14p.vitb.224px`. Before, both resampled to 24 slices, in folders
+  `<PRETRAIN_JOB_ID>.14p.24d.vitb.224px`.
 - **Keep `crops.global_crops_size`'s depth and `DINOTransformArgs.image_size`'s depth
   in sync.** The model's positional embedding is sized from
   `ssl_default_config.yaml`'s `crops.global_crops_size` (H, W, D) at construction
@@ -860,7 +863,7 @@ lines are **guesses** (no earlier cluster script for this repo existed) — veri
 submit. The eval callback only *warns* when its labeled data is missing, so grep the job log for
 "Disabling KneeNo evaluation".
 Verified locally end to end (tar -> `prepare_data.py` -> script with eval running) on CPU with a tiny
-model; the real ViT-B/24-slice run has not been executed yet.
+model; the real ViT-B run has not been executed yet.
 
 **`OPENBLAS_NUM_THREADS=1`** is set at the top of `pretrain_dinov2_kneeno.py`, before numpy is
 imported. Without it, numpy's bundled OpenBLAS starts one thread per core in *every* DataLoader worker

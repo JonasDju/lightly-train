@@ -11,8 +11,8 @@
 # $BEEOND: that BeeGFS is metadata-bound and starved the loader on millions of small JPEGs. KneeNo's prepare_data.py
 # must give the extracted files fresh timestamps (FreshTimesTarFile): the cluster's nightly cleaner deletes $TMP
 # files whose atime and mtime are both old, which tar-restored ones are.
-##SBATCH --account=truhnlab
-##SBATCH --partition=truhnlab
+#SBATCH --account=truhnlab
+#SBATCH --partition=truhnlab
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=4
 #SBATCH --gres=gpu:4

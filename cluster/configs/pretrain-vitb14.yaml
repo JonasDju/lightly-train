@@ -35,6 +35,12 @@ train:
   gradient_accumulation_steps: 2
   loader_args:
     pin_memory: true
+  activation_checkpoint_args: # memory only: recompute blocks 0, 3, 6, 9 in the backward pass instead of storing them
+    enabled: true
+    every_n_blocks: 3
+  model_args:
+    patch_size: [14, 14, 2]    # (H, W, D)
+    img_size: [224, 224, 12]   # = transform.image_size
 
 method:
   lr_scale_method: sqrt

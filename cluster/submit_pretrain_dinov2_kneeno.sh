@@ -55,6 +55,10 @@ PG_TIMEOUT_MINUTES="${PG_TIMEOUT_MINUTES:-240}"
 cd "$REPO_DIR"
 PYTHON="$REPO_DIR/.venv/bin/python"
 
+# torch.compile's GPU tensor padding crashes the backward pass with activation checkpointing
+# (AssertionError "expected size ..., stride ..."). Affects speed only, not results.
+export TORCHINDUCTOR_COMPREHENSIVE_PADDING=0
+
 # --- Data -> $TMP/kneeno_data/internal (the JPEG slices for pretraining and the eval dataset alike), and
 # .../msk with MSK_TAR_DIR; each skipped if already populated. $TMP is node-local, so every node extracts its own copy
 # (one task per node; the job's $TMP has the same path on all its nodes). No cleanup: $TMP is deleted at job end.

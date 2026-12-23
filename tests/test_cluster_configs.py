@@ -618,7 +618,7 @@ def _run_submit_eval_script(
     return result, [line for line in lines if "eval_dinov2_kneeno.py" in line]
 
 
-DEFAULT_EVAL_CONFIG = "cluster/configs/eval-MI-vitb14-24f.yaml"
+DEFAULT_EVAL_CONFIG = "cluster/configs/eval-vitb14.yaml"
 
 
 def _run_submit_pretrain_script(
@@ -635,7 +635,7 @@ def _run_submit_pretrain_script(
     for directory in (bin_dir, venv_bin, kneeno, repo / "cluster" / "configs", job_tmp):
         directory.mkdir(parents=True)
     (kneeno / "prepare_data.py").touch()
-    (repo / "cluster" / "configs" / "pretrain-MI-vitb14-24f.yaml").touch()
+    (repo / "cluster" / "configs" / "pretrain-vitb14.yaml").touch()
     # srun logs its own options (--nodes=1, ...) and runs the rest.
     (bin_dir / "srun").write_text(
         '#!/bin/bash\nopts=()\nwhile [[ "$1" == --* ]]; do opts+=("$1"); shift; done\n'

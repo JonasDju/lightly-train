@@ -7,9 +7,9 @@
 student:
   arch: vit_large
   patch_size:
-    - 16
-    - 16
-    - 4
+    - 14
+    - 14
+    - 2
   drop_path_rate: 0.3
   layerscale: 1.0e-05
   drop_path_uniform: true
@@ -27,4 +27,4 @@ crops:
   global_crops_size:
     - 224
     - 224
-    - 16
+    - 12

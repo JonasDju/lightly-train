@@ -14,7 +14,7 @@ Everything about the experiment comes from a run config (``--config``), like vje
 a missing key within one, falls back to lightly-train's default; a missing ``eval`` block means no evaluation at
 all. Environment variables (``$VAR``, ``${VAR}``, leading ``~``) are expanded in every string value with
 KneeNo's ``expand_env_vars`` (loading and validation: ``run_config.load_run_config``).
-``cluster/configs/pretrain-MI-vitb14-24f.yaml`` lists every method/transform default explicitly.
+``cluster/configs/pretrain-vitb14.yaml`` lists every method/transform default explicitly.
 lightly-train copies the file into ``data.out`` as ``params-pretrain.yaml`` (``params-pretrain-1.yaml``, ...
 on each resume), so that copy is the complete record of the run's settings. The only command-line option
 besides ``--config`` is the multi-GPU process-group timeout, which does not affect training. Whatever the
@@ -39,7 +39,7 @@ their defaults. It is written after every epoch, whatever ``every_n_epochs`` is.
 
 Submit through ``submit_pretrain_dinov2_kneeno.sh``; that also prepares the node-local data first. Run by hand:
 
-    .venv/bin/python cluster/pretrain_dinov2_kneeno.py --config cluster/configs/pretrain-MI-vitb14-24f.yaml
+    .venv/bin/python cluster/pretrain_dinov2_kneeno.py --config cluster/configs/pretrain-vitb14.yaml
 
 Rerunning with the same ``data.out`` resumes from ``<out>/checkpoints/last.ckpt`` if one exists. The shipped
 configs name ``data.out`` (and the eval's ``per_label_dir``) after ``${PRETRAIN_JOB_ID}``, which this script sets

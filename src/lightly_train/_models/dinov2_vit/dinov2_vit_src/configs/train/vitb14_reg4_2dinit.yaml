@@ -7,7 +7,7 @@ student:
   patch_size:
     - 14
     - 14
-    - 4
+    - 2
   drop_path_rate: 0.2
   ffn_layer: mlp
   num_register_tokens: 4

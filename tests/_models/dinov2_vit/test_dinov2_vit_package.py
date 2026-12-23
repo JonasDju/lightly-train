@@ -97,18 +97,18 @@ class TestDINOv2ViTPackage:
         assert not DINOv2ViTPackage.is_supported_model(model)
 
     @pytest.mark.parametrize(
-        "model_name",
+        "model_name, patch_size",
         [
-            "_vittest14",
-            "vits14-notpretrained",
-            "vits14-noreg-notpretrained",
+            ("_vittest14", (14, 14, 4)),
+            ("vits14-notpretrained", (14, 14, 2)),
+            ("vits14-noreg-notpretrained", (14, 14, 2)),
         ],
     )
-    def test_get_model(self, model_name: str) -> None:
+    def test_get_model(self, model_name: str, patch_size: tuple[int, int, int]) -> None:
         model = DINOv2ViTPackage.get_model(model_name=model_name, num_input_channels=1)
         assert isinstance(model, DinoVisionTransformer)
-        # Train configs are 3D: patch size (H, W, D) = (14, 14, 4).
-        assert tuple(model.patch_size) == (14, 14, 4)
+        # Train configs are 3D: patch size (H, W, D).
+        assert tuple(model.patch_size) == patch_size
         assert model.patch_embed.in_chans == 1
 
     def test_vittest14__global_crops_size_matches_default_transform_image_size(
@@ -228,7 +228,7 @@ class TestDINOv2ViTPackage:
         assert config.student.block_chunks == 0
         assert config.student.num_register_tokens == num_register_tokens
         # Train configs are 3D: patch size (H, W, D).
-        assert list(config.student.patch_size) == [14, 14, 4]
+        assert list(config.student.patch_size) == [14, 14, 2]
         assert len(config.crops.global_crops_size) == 3
         # Same checkpoint as the corresponding pretrained entry.
         assert MODELS[model_name]["url"] == MODELS[pretrained_name]["url"]

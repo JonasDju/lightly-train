@@ -457,7 +457,7 @@ _EVAL_CLASSIFICATION_HELP_MSG = f"""
 
     Examples:
     # Evaluate the model named in an eval config
-    lightly-train eval_classification eval_config=cluster/configs/eval-MI-vitb14-24f.yaml
+    lightly-train eval_classification eval_config=cluster/configs/eval-vitb14.yaml
 """
 
 _extract_cfg = CLIExtractVideoFramesConfig(data="", out="")

@@ -94,7 +94,7 @@ class DINOLocalViewGibbsNoiseArgs(RandGibbsNoiseArgs):
 
 class DINOLocalViewTransformArgs(PydanticConfig):
     num_views: int = 6
-    view_size: ImageSizeTuple = (96, 96, 8)
+    view_size: ImageSizeTuple = (96, 96, 6)
     random_resize: DINOLocalViewRandomResizeArgs | None = Field(
         default_factory=DINOLocalViewRandomResizeArgs
     )
@@ -105,7 +105,7 @@ class DINOLocalViewTransformArgs(PydanticConfig):
     gibbs_noise: DINOLocalViewGibbsNoiseArgs | None = None
 
 class DINOTransformArgs(MethodTransformArgs):
-    image_size: ImageSizeTuple = (224, 224, 16)
+    image_size: ImageSizeTuple = (224, 224, 12)
     num_channels: int | Literal["auto"] = "auto"
     normalize: NormalizeArgs = Field(default_factory=NormalizeArgs)
 

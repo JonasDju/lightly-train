@@ -92,7 +92,7 @@ transform:
   image_size:
   - 224
   - 224
-  - 16
+  - 12
   channel_drop: null
   num_channels: 1
   random_resize:
@@ -170,7 +170,7 @@ transform:
     view_size:
     - 98
     - 98
-    - 8
+    - 6
     random_resize:
       min_scale: 0.05
       max_scale: 0.32

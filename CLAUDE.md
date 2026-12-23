@@ -185,7 +185,8 @@ Gotchas).
   voxel-count proxy), and tags its output with the *view's* spacing, `spacing × crop / out` per
   axis, since `RandomResizedCrop3D` always resizes to a fixed configured size. With `1/shape` that is
   about `1/out` whatever the series' shape, so series without a spacing get a near-constant
-  `scale_z` (~`out_d/sqrt(out_h·out_w)`, e.g. 16/224 for global views; ~1.5x the old proxy's),
+  `scale_z` (~`out_d/sqrt(out_h·out_w)`, e.g. 12/224 for default global views; ~1.5x the old proxy's at the
+  depth-16 default of that time),
   series with one 2–3x the old proxy's. That is an intended augmentation change: the views
   reference `.npz` was regenerated. `RandomResizedCrop3D`'s aspect-ratio anchoring and
   `MaskingGenerator` still use voxel-count shapes. MONAI's own
@@ -318,7 +319,7 @@ Gotchas).
   - **Fresh runs only** for `backbone_lr_multiplier` and `tokenization_layerwise_decay`: a resume restores the param
     groups' lrs from the checkpoint (changed values are silently ignored, or the load fails if the group fusion
     changed).
-  - Suggested 2dinit values are in the comments (`DINOv2Args`, `cluster/configs/pretrain-MI-vitb14-24f.yaml`):
+  - Suggested 2dinit values are in the comments (`DINOv2Args`, `cluster/configs/pretrain-vitb14.yaml`):
     `n_tokenization_only_steps: 12500`, `warmup_steps` ≤ that (e.g. 2500), `tokenization_layerwise_decay: false`,
     `backbone_lr_multiplier: 0.05` (sweep 0.02–0.1), `backbone_warmup_steps: 10000`, the momentum switch only if
     the loss still jumps at the unfreeze. Not run on the cluster yet.
@@ -373,7 +374,7 @@ Gotchas).
 - `src/lightly_train/_methods/dinov2/utils.py` — `MaskingGenerator` samples 3D cuboids;
   aspect ratios are anchored to the **grid's own** `height/depth`, `width/depth` ratios
   (mirroring `RandomResizedCrop3D`), not sampled in isolation — needed because the
-  patch grid is strongly anisotropic (e.g. 4×16×16) and unanchored ratios make most
+  patch grid is strongly anisotropic (e.g. 6×16×16 by default) and unanchored ratios make most
   candidate cuboids fail to fit, badly under-masking (see Gotchas).
 - `src/lightly_train/_methods/dinov2/dinov2.py` — `training_step_impl` derives the mask
   grid `(d, h, w)` from `global_views.shape` and `self._patch_size` via `math.ceil`
@@ -392,6 +393,12 @@ Gotchas).
   `get_dataloader()` always sets `worker_init_fn=mi_dataset.worker_init_fn`.
 - `src/lightly_train/_models/dinov2_vit/dinov2_vit_src/configs/train/*.yaml` — every
   DINOv2 train config's `patch_size` / `*_crops_size` are 3-element lists (H, W, D).
+  **Defaults since 2026-12-23:** patch `(14, 14, 2)` in every 3D train config and
+  `ssl_default_config.yaml`, global crops `(224, 224, 12)` (`global_crops_size` and
+  `DINOTransformArgs.image_size`), so a 6×16×16 global patch grid; before, `(14, 14, 4)`
+  and depth 16 (4×16×16). The DINOv2 local view default stays `(98, 98, 8)` (4×7×7); the
+  shipped `cluster/configs/pretrain-vitb14.yaml` uses `(98, 98, 6)` (3×7×7).
+  `_vittest14.yaml` (tests) keeps `(14, 14, 4)`.
   The `eval/*.yaml` configs (2D pretrained-checkpoint configs, e.g.
   `vitb14_reg4_pretrain.yaml`) are **intentionally untouched** — they describe
   pre-existing 2D checkpoints, not this fork's 3D training.
@@ -403,7 +410,7 @@ Gotchas).
   `DINOv2AdamWViTArgs` and the transform args — and were removed (verified: the values
   `get_model` reads are unchanged for all `MODELS`). The copied `train/*.yaml`/`eval/*.yaml`
   still set some of those sections; equally dead, left as they are. `crops.global_crops_size`'s
-  depth (16) is kept in sync with `DINOTransformArgs.image_size`'s default depth
+  depth (12) is kept in sync with `DINOTransformArgs.image_size`'s default depth
   (`dino_transform.py`) — see Gotchas.
 
 ## Gotchas specific to this fork
@@ -426,7 +433,7 @@ Gotchas).
   reachable from `MIDataset` so this reseeding actually reaches it — a plain
   `np.random.default_rng` held outside MONAI's object graph won't be caught.
 - **Masking under-fills on anisotropic grids.** The default global-view grid is
-  something like 4×16×16 (`D` much smaller than `H`/`W`). Sampling the mask cuboid's
+  6×16×16 (`D` much smaller than `H`/`W`; 4×16×16 before 2026-12-23). Sampling the mask cuboid's
   aspect ratios independent of the grid's own shape makes most candidate cuboids fail
   the `0 < d < depth` etc. bounds check, so `MaskingGenerator` silently returns masks far
   below the requested ratio (verified: without the grid-anchoring fix, a 0.5 target on a
@@ -497,6 +504,15 @@ Gotchas).
   `tests/_models/dinov2_vit/test_dinov2_vit_package.py`. There is no local-crop
   counterpart: local views are sized by `DINOv2ViTLocalViewTransformArgs.view_size` alone
   (`crops.local_crops_size` was never read and has been removed from the default config).
+  **A run can override the model's size without touching the model YAMLs:** `train.model_args`
+  (`img_size`, `patch_size`, both `(H, W, D)`) is applied over the model config's kwargs
+  (`DINOv2ViTPackage.get_model`), so set `train.model_args.img_size` equal to
+  `transform.image_size` when changing the global crop size. `model-config.yaml` then still
+  shows the YAML's values, with the `model_args` that win below them. The patch size must
+  match on resume and when an exported model is loaded (`patch_embed.proj.weight` size
+  mismatch otherwise); a differing `img_size` is instead silently resized by
+  `interpolate_pos_embed_hook`. Keep every crop size a multiple of the patch size, and the
+  global depth at ≥ 2 patches: with one depth patch `MaskingGenerator` never masks.
 - **`get_fused_param_groups` fusion trap for any new name-based param-group rule.**
   `get_optimizer_with_decay` (`_methods/dinov2/utils.py`) fuses param groups keyed on
   `(lr, weight_decay, foreach, head, last_layer, tokenization)`. Before the
@@ -654,7 +670,7 @@ available here and is enabled in the config.
   `on_train_epoch_end` on whatever `kneeno.evaluation.tasks_due(epoch, config["freq"])`
   returns; each task contributes one point (its test metrics) per pretraining epoch. `on_train_end` calls `ClassificationEvaluator.cleanup()` (flushes
   and closes KneeNo's own TensorBoard writer) if an evaluator was ever built.
-- `cluster/configs/pretrain-MI-vitb14-24f.yaml` — the run config's `eval:` block (the
+- `cluster/configs/pretrain-vitb14.yaml` — the run config's `eval:` block (the
   former `_configs/kneeno_eval.yaml`, removed), copied from vjepa2's with `linear` enabled
   and `logging.tensorboard_dir: null`. `tests/test_cluster_configs.py` checks both. It also
   spells out an `attentive_pool` block (off in training) matching the eval config's.
@@ -667,9 +683,9 @@ available here and is enabled in the config.
   `evaluation_val/knn/k{k}/val_auroc` and chosen `.../temperature` (KneeNo's lr / temperature sweep, 2026-10-23).
   The pretraining config tests on `internal` only
   (`eval.data.test_sets: [internal]`, exams never pretrained on), so the callback logs `eval/internal/<task>/...`:
-  compare pretraining epochs by those. `cluster/configs/eval-MI-*.yaml` tests on `[internal, external]` (heads
+  compare pretraining epochs by those. `cluster/configs/eval-*.yaml` tests on `[internal, external]` (heads
   trained once, scored on both), and sets `eval.data.abort_on_io_error: true` (an exam that fails to load raises);
-  `pretrain-MI-*.yaml` sets `false` (it is replaced by a random one; the in-training eval must not kill the run).
+  `pretrain-*.yaml` sets `false` (it is replaced by a random one; the in-training eval must not kill the run).
   Far shorter than vjepa2's script: a LightlyTrain checkpoint stores the model objects, so
   there is no architecture to rebuild (an exported model is built from its name, below).
   - **Arguments:** only `eval_config`, `accelerator` and `overwrite`. Everything else is in
@@ -770,7 +786,7 @@ dataset is not extracted), then runs
 `cluster/pretrain_dinov2_kneeno.py --config <run config>`, which calls `lightly_train.pretrain(method="dinov2", ...)`.
 **Fully config-driven:** the script's only arguments are `--config` and `--pg-timeout-minutes` (multi-GPU
 process-group timeout — deliberately kept as a flag: an infrastructure knob, no effect on training).
-**Run config** (vjepa2-style, default `cluster/configs/pretrain-MI-vitb14-24f.yaml`): top-level `model:`
+**Run config** (vjepa2-style, default `cluster/configs/pretrain-vitb14.yaml`): top-level `model:`
 (a string, e.g. `dinov2/vitb14-notpretrained`, -> `model`), `data:` (`out`, `data_root`, `data_meta`, `series_depth`,
 `resample_mode`, `msk_subset` — named like `pretrain`'s arguments and passed as `**data`; `data_root` / `data_meta`
 are `{internal, msk}` mappings, `msk: null` in the shipped config), optional `train:` (further `pretrain`
@@ -887,7 +903,7 @@ check).
 - The sbatch script requests 1 GPU and 1 task (single process: KneeNo evaluates on rank 0 only, there's no process
   group and no `--pg-timeout-minutes`). It extracts the internal and the external data to the job's node-local
   `$TMP/kneeno_data` (`prepare_data.py`'s default, as for pretraining), then runs
-  `cluster/eval_dinov2_kneeno.py --config <eval config>` (default `cluster/configs/eval-MI-vitb14-24f.yaml`). The
+  `cluster/eval_dinov2_kneeno.py --config <eval config>` (default `cluster/configs/eval-vitb14.yaml`). The
   external data comes from a hard-coded `--external-tar /hpcwork/p0021834/workspace_roman/jonas/uka_gold_nifti.tar`; the eval config's
   `label_meta.external` is `/hpcwork/p0021834/workspace_roman/jonas/metadata/external_labeled.json`. Env vars: `PRETRAIN_JOB_ID` (required) and `TMP`,
   both checked up front; `CONFIG`, `REPO_DIR`, `KNEENO_DIR`; `SPLIT_LEVEL` / `SPLIT_REP` (default `1.0` / `0`,
@@ -937,7 +953,7 @@ training augmentations on one series:
 `.venv/bin/python tools/transform_viewer.py <data_root>/<case>/<series> <augmentation> --spacing H W D`.
 - **The real code throughout.** `MIDataset` reads the series (KneeNo reader, `series_depth` resampling, `data_spacing`
   from `--spacing` through a temporary metadata file), and `DINOv2ViTTransform` comes from a run config's `transform:`
-  block via `train_helpers.get_transform_args` / `get_transform` (default `cluster/configs/pretrain-MI-vitb14-24f.yaml`,
+  block via `train_helpers.get_transform_args` / `get_transform` (default `cluster/configs/pretrain-vitb14.yaml`,
   also its `data.series_depth` / `resample_mode`).
 - **What differs from training.** Only the tested augmentation is on (`prob = 1`). An augmentation with a
   `local_view` block (blur, sharpen, Gibbs noise) uses it for the local view, as in training. The viewer reads which

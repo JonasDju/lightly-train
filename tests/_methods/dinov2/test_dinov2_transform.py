@@ -115,7 +115,7 @@ def test_dinov2_transform_shapes() -> None:
     assert len(views) == 2 + 8
     # Views leave the transform as (C, D, H, W) float tensors.
     for view in views[:2]:
-        assert view["image"].shape == (1, 16, 224, 224)
+        assert view["image"].shape == (1, 12, 224, 224)
     for view in views[2:]:
         assert view["image"].shape == (1, 8, 98, 98)
     for view in views:
@@ -175,7 +175,7 @@ def test_dinov2_transform__histogram_shift_and_contrast_and_noise_shared_across_
     volume = np.random.uniform(0, 255, size=(1, 300, 280, 30)).astype(np.uint8)
     views = transform({"image": volume})
     for view in views[:2]:
-        assert view["image"].shape == (1, 16, 224, 224)
+        assert view["image"].shape == (1, 12, 224, 224)
     for view in views[2:]:
         assert view["image"].shape == (1, 8, 98, 98)
 

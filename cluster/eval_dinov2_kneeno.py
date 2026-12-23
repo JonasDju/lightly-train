@@ -12,7 +12,7 @@ config (``--config``): a YAML with
 and, for an exported model only, ``model``, ``model_args`` (optional) and ``normalize``.
 
 Every task with a non-null ``eval.freq`` runs once, on ``eval.encoder``, logging its test metrics.
-Environment variables are expanded in every string value; ``cluster/configs/eval-MI-vitb14-24f.yaml`` locates the
+Environment variables are expanded in every string value; ``cluster/configs/eval-vitb14.yaml`` locates the
 pretraining run through ``${PRETRAIN_JOB_ID}``. Next to ``eval.logging.per_label_dir`` the command writes the
 final metrics (``results.json``) and the expanded config (``params.yaml``); it refuses to start if earlier results
 exist there.
@@ -27,7 +27,7 @@ with it), it must be the config's file name without the ``.yaml``.
 Submit through ``submit_eval_dinov2_kneeno.sh``; that also prepares the node-local data first. Run by hand (the
 shipped config also needs SPLIT_LEVEL, SPLIT_REP and TMP):
 
-    PRETRAIN_JOB_ID=<id> CONFIG_FILE_NAME=<config name> .venv/bin/python cluster/eval_dinov2_kneeno.py --config cluster/configs/eval-MI-vitb14-24f.yaml
+    PRETRAIN_JOB_ID=<id> CONFIG_FILE_NAME=<config name> .venv/bin/python cluster/eval_dinov2_kneeno.py --config cluster/configs/eval-vitb14.yaml
 """
 
 from __future__ import annotations

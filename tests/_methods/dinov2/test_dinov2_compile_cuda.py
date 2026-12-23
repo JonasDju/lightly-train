@@ -15,7 +15,7 @@ Run on a GPU node (skipped without CUDA), from the repo root:
 ``-s`` shows the error table of every comparison, which is worth keeping even when the tests pass.
 
 Environment (all optional):
-    LT_COMPILE_TEST_CONFIG        run config (default cluster/configs/pretrain-MI-vitb14-24f.yaml); ``model``,
+    LT_COMPILE_TEST_CONFIG        run config (default cluster/configs/pretrain-vitb14.yaml); ``model``,
                                   ``method`` and the view sizes / number of local views of ``transform`` come
                                   from it (nothing is loaded from its data paths)
     LT_COMPILE_TEST_CHECKPOINT    a lightly-train checkpoint (``<out>/checkpoints/last.ckpt``) of a run with
@@ -119,7 +119,7 @@ from lightly_train._models.embedding_model import EmbeddingModel
 from lightly_train._scaling import ScalingInfo
 
 DEFAULT_CONFIG = (
-    Path(__file__).parents[3] / "cluster" / "configs" / "pretrain-MI-vitb14-24f.yaml"
+    Path(__file__).parents[3] / "cluster" / "configs" / "pretrain-vitb14.yaml"
 )
 DEVICE = os.environ.get("LT_COMPILE_TEST_DEVICE", "cuda")
 
@@ -176,7 +176,7 @@ def _view_shapes(
     transform: dict[str, Any],
 ) -> tuple[tuple[int, ...], tuple[int, ...], int]:
     """(global view (C, D, H, W), local view (C, D, H, W), number of local views); sizes are (H, W, D)."""
-    h, w, d = transform.get("image_size", (224, 224, 16))
+    h, w, d = transform.get("image_size", (224, 224, 12))
     local = transform.get("local_view") or {}
     lh, lw, ld = local.get("view_size", (98, 98, 8))
     return (1, d, h, w), (1, ld, lh, lw), local.get("num_views", 8)

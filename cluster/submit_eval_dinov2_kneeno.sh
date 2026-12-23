@@ -54,7 +54,7 @@ elif [[ -n "${CONFIG_BASE_DIR:-}" || -n "${CONFIG_FILE_NAME:-}" ]]; then
     fi
     CONFIG="$CONFIG_BASE_DIR/$CONFIG_FILE_NAME.yaml"
 else
-    CONFIG="cluster/configs/eval-MI-vitb14-24f.yaml"
+    CONFIG="cluster/configs/eval-vitb14.yaml"
 fi
 if [[ "$CONFIG" != *.yaml ]]; then
     echo "The eval config must be a .yaml file (got $CONFIG)" >&2

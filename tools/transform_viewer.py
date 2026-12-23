@@ -70,7 +70,7 @@ from lightly_train._transforms.random_resized_crop import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CONFIG = REPO_ROOT / "cluster" / "configs" / "pretrain-MI-vitb14-24f.yaml"
+DEFAULT_CONFIG = REPO_ROOT / "cluster" / "configs" / "pretrain-vitb14.yaml"
 
 #: The augmentations of the config's ``transform:`` block, in pipeline order.
 AUGMENTATIONS = (

@@ -31,7 +31,7 @@ set -euo pipefail
 # SLURM runs a copy of this script, so the repo cannot be located via $0.
 REPO_DIR="${REPO_DIR:-$SLURM_SUBMIT_DIR}"
 KNEENO_DIR="${KNEENO_DIR:-$REPO_DIR/../KneeNo}"
-CONFIG="${CONFIG:-cluster/configs/pretrain-MI-vitb14-24f.yaml}"  # relative to REPO_DIR
+CONFIG="${CONFIG:-cluster/configs/pretrain-vitb14.yaml}"  # relative to REPO_DIR
 # The MSK tars (KneeNo/data/msk/preprocess_msk.py's out_dir), extracted to $TMP/kneeno_data/msk. Set it iff the
 # run config's data.data_root.msk is set (pretraining fails at startup if that folder is missing).
 MSK_TAR_DIR="${MSK_TAR_DIR:-}"
